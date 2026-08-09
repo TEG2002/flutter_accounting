@@ -12,11 +12,13 @@ class WelcomeScreen extends StatelessWidget {
   static const routeName = '/welcome';
 
   void _goLogin(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const LoginScreen()));
   }
 
   void _goRegister(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
   }
 
   @override
@@ -64,7 +66,8 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: isMobile ? 14 : 20),
+      padding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 16 : 24, vertical: isMobile ? 14 : 20),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.rule)),
       ),
@@ -84,26 +87,32 @@ class _TopBar extends StatelessWidget {
                 OutlinedButton(
                   style: isMobile
                       ? OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
+                          textStyle: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600),
                         )
                       : null,
                   onPressed: () {
                     final ctx = context;
-                    Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
+                    Navigator.of(ctx).push(MaterialPageRoute(
+                        builder: (_) => const RegisterScreen()));
                   },
                   child: const Text('สมัครสมาชิก'),
                 ),
                 ElevatedButton(
                   style: isMobile
                       ? ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
+                          textStyle: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600),
                         )
                       : null,
                   onPressed: () {
                     final ctx = context;
-                    Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+                    Navigator.of(ctx).push(
+                        MaterialPageRoute(builder: (_) => const LoginScreen()));
                   },
                   child: const Text('เข้าสู่ระบบ'),
                 ),
@@ -163,8 +172,8 @@ class _Hero extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.brass,
               ),
-              onPressed: () => Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const RegisterScreen())),
               child: const Text('เริ่มสมัครใช้งาน'),
             ),
             TextButton(
@@ -172,7 +181,8 @@ class _Hero extends StatelessWidget {
                   .push(MaterialPageRoute(builder: (_) => const LoginScreen())),
               child: const Text(
                 'มีบัญชีอยู่แล้ว →',
-                style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    color: AppColors.ink, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -219,9 +229,13 @@ class _HeroPreviewCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(6),
-        border: const Border(left: BorderSide(color: AppColors.brass, width: 6)),
+        border:
+            const Border(left: BorderSide(color: AppColors.brass, width: 6)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 36, offset: const Offset(0, 16)),
+          BoxShadow(
+              color: Colors.black.withOpacity(0.10),
+              blurRadius: 36,
+              offset: const Offset(0, 16)),
         ],
       ),
       child: Column(
@@ -238,13 +252,18 @@ class _HeroPreviewCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 18),
-          _PreviewRow(label: 'ยอดคงเหลือ', value: '฿24,850.00', color: AppColors.greenDeep),
+          _PreviewRow(
+              label: 'ยอดคงเหลือ',
+              value: '฿24,850.00',
+              color: AppColors.greenDeep),
           SizedBox(height: 14),
           Divider(color: AppColors.ruleSoft, height: 1),
           SizedBox(height: 14),
-          _PreviewRow(label: 'รายรับรวม', value: '฿38,200.00', color: AppColors.credit),
+          _PreviewRow(
+              label: 'รายรับรวม', value: '฿38,200.00', color: AppColors.credit),
           SizedBox(height: 14),
-          _PreviewRow(label: 'รายจ่ายรวม', value: '฿13,350.00', color: AppColors.debit),
+          _PreviewRow(
+              label: 'รายจ่ายรวม', value: '฿13,350.00', color: AppColors.debit),
         ],
       ),
     );
@@ -255,14 +274,16 @@ class _PreviewRow extends StatelessWidget {
   final String label;
   final String value;
   final Color color;
-  const _PreviewRow({required this.label, required this.value, required this.color});
+  const _PreviewRow(
+      {required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+        Text(label,
+            style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
         Text(
           value,
           style: TextStyle(
@@ -306,7 +327,8 @@ class _FeatureSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(isMobile ? 20 : 24, 0, isMobile ? 20 : 24, isMobile ? 32 : 48),
+      padding: EdgeInsets.fromLTRB(
+          isMobile ? 20 : 24, 0, isMobile ? 20 : 24, isMobile ? 32 : 48),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -317,14 +339,18 @@ class _FeatureSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < _items.length; i++) ...[
-                    if (i > 0) const VerticalDivider(color: AppColors.rule, width: 1),
-                    Expanded(child: _LedgerLineItem(data: _items[i], vertical: true)),
+                    if (i > 0)
+                      const VerticalDivider(color: AppColors.rule, width: 1),
+                    Expanded(
+                        child:
+                            _LedgerLineItem(data: _items[i], vertical: true)),
                   ],
                 ],
               ),
             )
           else
-            for (final item in _items) _LedgerLineItem(data: item, vertical: false),
+            for (final item in _items)
+              _LedgerLineItem(data: item, vertical: false),
         ],
       ),
     );
@@ -335,7 +361,8 @@ class _FeatureData {
   final String number;
   final String title;
   final String desc;
-  const _FeatureData({required this.number, required this.title, required this.desc});
+  const _FeatureData(
+      {required this.number, required this.title, required this.desc});
 }
 
 class _LedgerLineItem extends StatelessWidget {
@@ -353,7 +380,8 @@ class _LedgerLineItem extends StatelessWidget {
           width: 40,
           child: Text(
             data.number,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: AppColors.brass),
+            style: const TextStyle(
+                fontFamily: 'monospace', fontSize: 13, color: AppColors.brass),
           ),
         ),
         const SizedBox(width: 10),
@@ -362,9 +390,13 @@ class _LedgerLineItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(data.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(data.title,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                Text(data.desc, style: const TextStyle(fontSize: 14, color: AppColors.textMuted, height: 1.6)),
+                Text(data.desc,
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColors.textMuted, height: 1.6)),
               ],
             ),
           ),
@@ -381,12 +413,19 @@ class _LedgerLineItem extends StatelessWidget {
           children: [
             Text(
               data.number,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: AppColors.brass),
+              style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  color: AppColors.brass),
             ),
             const SizedBox(height: 10),
-            Text(data.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text(data.title,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            Text(data.desc, style: const TextStyle(fontSize: 14, color: AppColors.textMuted, height: 1.6)),
+            Text(data.desc,
+                style: const TextStyle(
+                    fontSize: 14, color: AppColors.textMuted, height: 1.6)),
           ],
         ),
       );
