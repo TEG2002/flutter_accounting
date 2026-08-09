@@ -1,0 +1,28 @@
+name: ledger_book
+description: "เล่มบัญชี — Ledger Book (แปลงจาก HTML/JS ต้นฉบับเป็น Flutter)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+  # ถ้าต้องการต่อ API จริง ให้เปิดใช้บรรทัดนี้และดูคอมเมนต์ TODO ใน
+  # lib/services/api_service.dart
+  # http: ^1.2.0
+
+  # ถ้าต้องการใช้ฟอนต์ Sarabun / JetBrains Mono เหมือนต้นฉบับ ให้เปิดใช้บรรทัดนี้
+  # แล้วดูคำแนะนำใน lib/theme/app_theme.dart
+  # google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
