@@ -5,7 +5,7 @@ import '../services/api_service.dart';
 import '../widgets/add_transaction_sheet.dart';
 import 'welcome_screen.dart';
 
-/// Dashboard สไตล์ modern fintech (แรงบันดาลใจจาก Revolut / K PLUS)
+/// Dashboard สไตล์ modern fintech พร้อม Drawer Menu
 class DashboardScreen extends StatefulWidget {
   final UserModel user;
   const DashboardScreen({super.key, required this.user});
@@ -154,10 +154,146 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  // ---------- Drawer ----------
+  Widget _buildDrawer() {
+    return Drawer(
+      backgroundColor: _bg,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ส่วนหัว drawer: รูปผู้ใช้ + ชื่อ + อีเมล
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 22),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [_greenDark, _green],
+                ),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundColor: Colors.white.withOpacity(0.2),
+                    child: Text(
+                      widget.user.name.isEmpty
+                          ? 'U'
+                          : widget.user.name[0].toUpperCase(),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.user.email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _drawerItem(
+              icon: Icons.home_rounded,
+              label: 'หน้าหลัก',
+              selected: true,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+            _drawerItem(
+              icon: Icons.add_circle_outline_rounded,
+              label: 'เพิ่มรายการ',
+              onTap: () {
+                Navigator.of(context).pop();
+                _openAddSheet();
+              },
+            ),
+            _drawerItem(
+              icon: Icons.refresh_rounded,
+              label: 'รีเฟรชข้อมูล',
+              onTap: () {
+                Navigator.of(context).pop();
+                _refresh();
+              },
+            ),
+            const Divider(indent: 20, endIndent: 20, height: 24),
+            _drawerItem(
+              icon: Icons.logout_rounded,
+              label: 'ออกจากระบบ',
+              iconColor: _red,
+              textColor: _red,
+              onTap: _logout,
+            ),
+            const Spacer(),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 16),
+              child: Center(
+                child: Text('v1.0.0',
+                    style: TextStyle(fontSize: 11, color: _muted)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _drawerItem({
+    required IconData icon,
+    required String label,
+    bool selected = false,
+    Color? iconColor,
+    Color? textColor,
+    required VoidCallback onTap,
+  }) {
+    final c = iconColor ?? (selected ? _green : _ink);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      child: ListTile(
+        dense: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        selected: selected,
+        selectedTileColor: _green.withOpacity(0.12),
+        leading: Icon(icon, size: 22, color: c),
+        title: Text(
+          label,
+          style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: textColor ?? c),
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
+      drawer: _buildDrawer(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
         backgroundColor: _green,
@@ -204,9 +340,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ---------- header ----------
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 12, 4),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
       child: Row(
         children: [
+          Builder(
+            builder: (ctx) => IconButton(
+              icon: const Icon(Icons.menu_rounded, color: _ink),
+              tooltip: 'เมนู',
+              onPressed: () => Scaffold.of(ctx).openDrawer(),
+            ),
+          ),
+          const SizedBox(width: 4),
           CircleAvatar(
             radius: 22,
             backgroundColor: _greenDark,
@@ -507,7 +651,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       key: ValueKey(t.id),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) async {
-        await _deleteTransaction(t); // มี dialog ยืนยันให้ในตัว
+        await _deleteTransaction(t);
         return false;
       },
       background: Container(
