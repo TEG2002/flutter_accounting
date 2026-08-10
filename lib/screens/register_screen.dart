@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/brand_logo.dart';
 import 'dashboard_screen.dart';
 import 'login_screen.dart';
 
@@ -27,7 +25,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _msg;
   bool _msgIsError = false;
 
-  // สำหรับคำนวณความแข็งแกร่งของรหัสผ่าน
   double _passwordStrength = 0;
 
   @override
@@ -48,10 +45,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _updatePasswordStrength() {
     final pass = _passCtrl.text;
     double strength = 0;
-    if (pass.length >= 6) strength += 0.35;
-    if (pass.length >= 8) strength += 0.25;
-    if (RegExp(r'[A-Z]').hasMatch(pass)) strength += 0.2;
-    if (RegExp(r'[0-9]').hasMatch(pass)) strength += 0.2;
+    if (pass.length >= 6) {
+      strength += 0.35;
+    }
+    if (pass.length >= 8) {
+      strength += 0.25;
+    }
+    if (RegExp(r'[A-Z]').hasMatch(pass)) {
+      strength += 0.2;
+    }
+    if (RegExp(r'[0-9]').hasMatch(pass)) {
+      strength += 0.2;
+    }
 
     setState(() {
       _passwordStrength = strength.clamp(0.0, 1.0);
@@ -62,7 +67,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _msg = null);
 
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
     setState(() => _loading = true);
     try {
@@ -72,51 +79,69 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _passCtrl.text,
       );
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _msg = 'สร้างบัญชีสำเร็จ! กำลังพาเข้าสู่ระบบ...';
         _msgIsError = false;
       });
 
       await Future.delayed(const Duration(milliseconds: 600));
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => DashboardScreen(user: result.user)),
       );
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _msg = e.message;
         _msgIsError = true;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _msg = 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
         _msgIsError = true;
       });
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   Color get _strengthColor {
-    if (_passwordStrength <= 0.35) return Colors.redAccent;
-    if (_passwordStrength <= 0.7) return Colors.orangeAccent;
+    if (_passwordStrength <= 0.35) {
+      return Colors.redAccent;
+    }
+    if (_passwordStrength <= 0.7) {
+      return Colors.orangeAccent;
+    }
     return Colors.teal;
   }
 
   String get _strengthText {
-    if (_passwordStrength <= 0.35) return 'รหัสผ่านง่ายเกินไป';
-    if (_passwordStrength <= 0.7) return 'ความปลอดภัยปานกลาง';
+    if (_passwordStrength <= 0.35) {
+      return 'รหัสผ่านง่ายเกินไป';
+    }
+    if (_passwordStrength <= 0.7) {
+      return 'ความปลอดภัยปานกลาง';
+    }
     return 'รหัสผ่านปลอดภัยสูง';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FA), // พื้นหลังสีเทาอ่อนสบายตา
+      backgroundColor: const Color(0xFFF6F8FA),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -133,7 +158,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(
               children: [
-                // 1. Header Icon
                 Container(
                   width: 72,
                   height: 72,
@@ -148,8 +172,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                // 2. Title & Subtitle
                 const Text(
                   'สร้างบัญชีใหม่',
                   style: TextStyle(
@@ -165,8 +187,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 28),
-
-                // 3. Main Form Card
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
@@ -174,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
+                        color: Colors.black.withValues(alpha: 0.04),
                         blurRadius: 20,
                         offset: const Offset(0, 6),
                       ),
@@ -220,8 +240,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                           const SizedBox(height: 20),
                         ],
-
-                        // Input 1: Name
                         _buildInputField(
                           controller: _nameCtrl,
                           label: 'ชื่อ-นามสกุล',
@@ -232,8 +250,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               : null,
                         ),
                         const SizedBox(height: 18),
-
-                        // Input 2: Email
                         _buildInputField(
                           controller: _emailCtrl,
                           label: 'อีเมล',
@@ -241,15 +257,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           icon: Icons.alternate_email_rounded,
                           keyboardType: TextInputType.emailAddress,
                           validator: (v) {
-                            if (v == null || v.isEmpty) return 'กรุณากรอกอีเมล';
-                            if (!v.contains('@'))
+                            if (v == null || v.isEmpty) {
+                              return 'กรุณากรอกอีเมล';
+                            }
+                            if (!v.contains('@')) {
                               return 'รูปแบบอีเมลไม่ถูกต้อง';
+                            }
                             return null;
                           },
                         ),
                         const SizedBox(height: 18),
-
-                        // Input 3: Password
                         _buildInputField(
                           controller: _passCtrl,
                           label: 'รหัสผ่าน',
@@ -271,8 +288,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ? 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'
                               : null,
                         ),
-
-                        // แถบวัดความปลอดภัยรหัสผ่าน (Password Strength)
                         if (_passCtrl.text.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Row(
@@ -301,8 +316,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ],
                         const SizedBox(height: 18),
-
-                        // Input 4: Confirm Password
                         _buildInputField(
                           controller: _pass2Ctrl,
                           label: 'ยืนยันรหัสผ่าน',
@@ -323,13 +336,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 _obscureConfirmPass = !_obscureConfirmPass),
                           ),
                           validator: (v) {
-                            if (v != _passCtrl.text) return 'รหัสผ่านไม่ตรงกัน';
+                            if (v != _passCtrl.text) {
+                              return 'รหัสผ่านไม่ตรงกัน';
+                            }
                             return null;
                           },
                         ),
                         const SizedBox(height: 28),
-
-                        // Submit Button
                         SizedBox(
                           width: double.infinity,
                           height: 52,
@@ -366,8 +379,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-
-                // Footer Link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -400,7 +411,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // Component สำหรับสร้าง Input Field สไตล์ใหม่
   Widget _buildInputField({
     required TextEditingController controller,
     required String label,
