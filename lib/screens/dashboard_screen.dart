@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import '../models/transaction_model.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
-import '../theme/app_theme.dart';
 import '../widgets/add_transaction_sheet.dart';
-import '../widgets/brand_logo.dart';
 import 'welcome_screen.dart';
 
-/// หน้าที่ 4: รายการบัญชี (Dashboard) — สรุปยอด + ตาราง/รายการธุรกรรม
-/// รวมหน้าที่ 5 ด้วย: เพิ่มรายการบันทึก (เปิด AddTransactionSheet) และลบรายการ
+/// Dashboard สไตล์ modern fintech (แรงบันดาลใจจาก Revolut / K PLUS)
 class DashboardScreen extends StatefulWidget {
   final UserModel user;
   const DashboardScreen({super.key, required this.user});
@@ -22,6 +19,15 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   List<TransactionModel> _transactions = [];
   bool _loading = true;
+  bool _hideBalance = false;
+
+  // ---------- palette ----------
+  static const Color _bg = Color(0xFFF6F5F1);
+  static const Color _ink = Color(0xFF22302B);
+  static const Color _muted = Color(0xFF9AA096);
+  static const Color _green = Color(0xFF12855C);
+  static const Color _greenDark = Color(0xFF0B4A36);
+  static const Color _red = Color(0xFFE05252);
 
   @override
   void initState() {
@@ -47,7 +53,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       .fold(0.0, (s, t) => s + t.amount);
 
   String _money(double n) {
-    // จัดรูปแบบเงินบาทแบบง่าย ไม่ต้องพึ่ง package intl
     final fixed = n.toStringAsFixed(2);
     final parts = fixed.split('.');
     final intPart = parts[0].replaceAllMapped(
@@ -75,6 +80,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return '${d.day} ${months[d.month - 1]} ${d.year + 543}';
   }
 
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'สวัสดีตอนเช้า ☀️';
+    if (h < 17) return 'สวัสดีตอนบ่าย';
+    return 'สวัสดีตอนเย็น 🌙';
+  }
+
+  IconData _categoryIcon(String c) {
+    if (c.contains('อาหาร') || c.contains('กิน')) return Icons.ramen_dining;
+    if (c.contains('เดินทาง')) return Icons.directions_car_filled_rounded;
+    if (c.contains('บ้าน') || c.contains('ที่พัก')) return Icons.home_rounded;
+    if (c.contains('ช้อป') || c.contains('ซื้อ'))
+      return Icons.shopping_bag_rounded;
+    if (c.contains('สุขภาพ')) return Icons.favorite_rounded;
+    if (c.contains('บันเทิง')) return Icons.sports_esports_rounded;
+    if (c.contains('เงินเดือน') || c.contains('รายได้'))
+      return Icons.work_outline_rounded;
+    if (c.contains('โบนัส')) return Icons.emoji_events_rounded;
+    if (c.contains('ลงทุน')) return Icons.trending_up_rounded;
+    return Icons.payments_outlined;
+  }
+
   Future<void> _openAddSheet() async {
     final result = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -99,6 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('ยืนยันการลบ'),
         content: const Text('ต้องการลบรายการนี้ใช่หรือไม่?'),
         actions: [
@@ -108,7 +136,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('ลบ', style: TextStyle(color: AppColors.debit)),
+            child: Text('ลบ',
+                style: TextStyle(color: _red, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -127,357 +156,477 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    // < 700px (มือถือ/แท็บเล็ตแนวตั้ง) ใช้เลย์เอาต์แบบย่อ กัน AppBar overflow
-    final isNarrow = screenWidth < 700;
-
     return Scaffold(
-      backgroundColor: AppColors.paper,
-      appBar: AppBar(
-        titleSpacing: 12,
-        title: BrandLogo(onTap: _refresh, compact: isNarrow),
-        actions: isNarrow
-            ? [
-                // จอแคบ: ซ่อนอีเมลผู้ใช้ เหลือแค่ไอคอนออกจากระบบ (มี tooltip บอกชื่อ)
-                IconButton(
-                  onPressed: _logout,
-                  icon: const Icon(Icons.logout, size: 20),
-                  tooltip: 'ออกจากระบบ (${widget.user.name})',
-                  color: AppColors.greenDeep,
-                ),
-                const SizedBox(width: 4),
-              ]
-            : [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 260),
-                      child: Text(
-                        '${widget.user.name} · ${widget.user.email}',
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                TextButton(onPressed: _logout, child: const Text('ออกจากระบบ')),
-                const SizedBox(width: 8),
-              ],
-      ),
+      backgroundColor: _bg,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
-        backgroundColor: AppColors.brass,
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('เพิ่มรายการ', style: TextStyle(color: Colors.white)),
+        backgroundColor: _green,
+        foregroundColor: Colors.white,
+        elevation: 5,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('เพิ่มรายการ',
+            style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: RefreshIndicator(
         onRefresh: _refresh,
+        color: _green,
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : Center(
-                child: ConstrainedBox(
-                  // จำกัดความกว้างบนจอเดสก์ท็อป/เว็บ ให้อ่านง่าย ไม่ยืดเต็มจอ
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
-                    children: [
-                      const Text(
-                        'รายการบัญชี',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.greenDeep,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'บันทึกและติดตามรายรับ-รายจ่ายของคุณวันนี้',
-                        style:
-                            TextStyle(fontSize: 14, color: AppColors.textMuted),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // ---------- Summary cards ----------
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final isNarrow = constraints.maxWidth < 560;
-                          final cards = [
-                            _SummaryStamp(
-                              label: 'ยอดคงเหลือ',
-                              value: _money(_income - _expense),
-                              color: AppColors.greenDeep,
-                            ),
-                            _SummaryStamp(
-                              label: 'รายรับรวม',
-                              value: _money(_income),
-                              color: AppColors.credit,
-                            ),
-                            _SummaryStamp(
-                              label: 'รายจ่ายรวม',
-                              value: _money(_expense),
-                              color: AppColors.debit,
-                            ),
-                          ];
-                          if (isNarrow) {
-                            return Column(
-                              children: cards
-                                  .map(
-                                    (c) => Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 12),
-                                      child: c,
-                                    ),
-                                  )
-                                  .toList(),
-                            );
-                          }
-                          return Row(
-                            children: cards
-                                .map(
-                                  (c) => Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                      ),
-                                      child: c,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
-
-                      // ---------- Transaction list ----------
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          border: Border.all(color: AppColors.rule, width: 1.5),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 16,
-                              ),
-                              decoration: const BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: AppColors.rule,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'รายการทั้งหมด',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${_transactions.length} รายการ',
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontSize: 12,
-                                      color: AppColors.textFaint,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (_transactions.isEmpty)
-                              const _EmptyState()
-                            else
-                              ListView.separated(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: _transactions.length,
-                                separatorBuilder: (_, __) => const Divider(
-                                  height: 1,
-                                  color: AppColors.ruleSoft,
-                                ),
-                                itemBuilder: (context, i) {
-                                  final t = _transactions[i];
-                                  final isIncome = t.type == TxType.income;
-                                  return ListTile(
-                                    title: Text(
-                                      t.desc,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    subtitle: Padding(
-                                      padding: const EdgeInsets.only(top: 4),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            _formatDate(t.date),
-                                            style: const TextStyle(
-                                              fontFamily: 'monospace',
-                                              fontSize: 12,
-                                              color: AppColors.textMuted,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 3,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.paperDeep,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                20,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              t.category,
-                                              style: const TextStyle(
-                                                fontSize: 11.5,
-                                                color: Color(0xFF5A5440),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          '${isIncome ? '+' : '-'}${_money(t.amount)}',
-                                          style: TextStyle(
-                                            fontFamily: 'monospace',
-                                            fontWeight: FontWeight.w600,
-                                            color: isIncome
-                                                ? AppColors.credit
-                                                : AppColors.debit,
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            color: AppColors.debit,
-                                            size: 20,
-                                          ),
-                                          onPressed: () =>
-                                              _deleteTransaction(t),
-                                          tooltip: 'ลบ',
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const Center(
-                        child: Text(
-                          'เล่มบัญชี — ข้อมูลอยู่ในหน่วยความจำของเซสชันนี้เท่านั้น',
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 11.5,
-                            color: Color(0xFFA89F80),
+            ? const Center(child: CircularProgressIndicator(color: _green))
+            : SafeArea(
+                bottom: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 110),
+                      children: [
+                        _buildHeader(),
+                        _buildHeroCard(),
+                        _buildWeekChart(),
+                        _buildTransactions(),
+                        const SizedBox(height: 28),
+                        const Center(
+                          child: Text(
+                            'ข้อมูลเก็บไว้ในหน่วยความจำของเซสชันนี้',
+                            style: TextStyle(fontSize: 10.5, color: _muted),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
       ),
     );
   }
-}
 
-class _SummaryStamp extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _SummaryStamp({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        border: Border.all(color: AppColors.rule, width: 1.5),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  // ---------- header ----------
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 12, 4),
+      child: Row(
         children: [
-          Container(
-            height: 4,
-            color: color,
-            margin: const EdgeInsets.only(bottom: 12),
-          ),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 11,
-              letterSpacing: 1.2,
-              color: AppColors.textFaint,
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: _greenDark,
+            child: Text(
+              widget.user.name.isEmpty
+                  ? 'U'
+                  : widget.user.name[0].toUpperCase(),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              color: color,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_greeting(),
+                    style: const TextStyle(fontSize: 12, color: _muted)),
+                const SizedBox(height: 2),
+                Text(
+                  widget.user.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w700, color: _ink),
+                ),
+              ],
             ),
+          ),
+          IconButton(
+            onPressed: _logout,
+            tooltip: 'ออกจากระบบ',
+            icon: const Icon(Icons.logout_rounded, color: _muted, size: 22),
           ),
         ],
       ),
     );
   }
-}
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 20),
+  // ---------- hero balance card ----------
+  Widget _buildHeroCard() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_greenDark, _green],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+              color: _green.withOpacity(0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 10)),
+        ],
+      ),
       child: Column(
-        children: const [
-          Icon(Icons.receipt_long_outlined, size: 56, color: AppColors.rule),
-          SizedBox(height: 16),
-          Text(
-            'ยังไม่มีรายการ',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'ยอดคงเหลือ',
+                style: TextStyle(
+                    fontSize: 13, color: Colors.white70, letterSpacing: 0.5),
+              ),
+              const Spacer(),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: _hideBalance ? 'แสดงยอด' : 'ซ่อนยอด',
+                onPressed: () => setState(() => _hideBalance = !_hideBalance),
+                icon: Icon(
+                  _hideBalance
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
+                  size: 19,
+                  color: Colors.white70,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
-            'เริ่มบันทึกรายการแรกของคุณโดยกดปุ่ม "เพิ่มรายการ"',
-            style: TextStyle(fontSize: 13.5, color: AppColors.textFaint),
+            _hideBalance ? '฿ ••••••' : _money(_income - _expense),
+            style: const TextStyle(
+              fontSize: 36,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              fontFamily: 'monospace',
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              _heroStat(Icons.arrow_downward_rounded, 'รายรับ', _money(_income),
+                  const Color(0xFF7FE0B4)),
+              const SizedBox(width: 12),
+              _heroStat(Icons.arrow_upward_rounded, 'รายจ่าย', _money(_expense),
+                  const Color(0xFFFFB4A6)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _heroStat(IconData icon, String label, String value, Color tint) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 16,
+              backgroundColor: Colors.white.withOpacity(0.16),
+              child: Icon(icon, size: 16, color: tint),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style:
+                          const TextStyle(fontSize: 11, color: Colors.white70)),
+                  const SizedBox(height: 2),
+                  Text(
+                    _hideBalance ? '••••' : value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------- 7-day chart ----------
+  Widget _buildWeekChart() {
+    const wd = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+    final today = DateTime.now();
+    final days = List.generate(7, (i) => today.subtract(Duration(days: 6 - i)));
+    final values = days
+        .map((d) => _transactions
+            .where((t) =>
+                t.type == TxType.expense &&
+                t.date.day == d.day &&
+                t.date.month == d.month &&
+                t.date.year == d.year)
+            .fold<double>(0, (s, t) => s + t.amount))
+        .toList();
+    final maxV = values.fold<double>(0, (a, b) => a > b ? a : b);
+    final weekTotal = values.fold<double>(0, (a, b) => a + b);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'การใช้จ่าย 7 วันล่าสุด',
+                style: TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w700, color: _ink),
+              ),
+              const Spacer(),
+              Text(_money(weekTotal),
+                  style: const TextStyle(
+                      fontSize: 12, fontFamily: 'monospace', color: _muted)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (weekTotal == 0)
+            const SizedBox(
+              height: 90,
+              child: Center(
+                child: Text(
+                  'ยังไม่มีข้อมูลการใช้จ่ายสัปดาห์นี้',
+                  style: TextStyle(fontSize: 12.5, color: _muted),
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              height: 96,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: List.generate(7, (i) {
+                  final isToday = i == 6;
+                  final h = 8 + (values[i] / maxV) * 56;
+                  return Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Container(
+                          width: 14,
+                          height: values[i] == 0 ? 4 : h,
+                          decoration: BoxDecoration(
+                            color: isToday ? _green : _green.withOpacity(0.25),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          wd[days[i].weekday % 7],
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: isToday ? _green : _muted,
+                            fontWeight:
+                                isToday ? FontWeight.w700 : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ---------- transactions ----------
+  Widget _buildTransactions() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'รายการล่าสุด',
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w700, color: _ink),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _green.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${_transactions.length}',
+                  style: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w700, color: _green),
+                ),
+              ),
+              const Spacer(),
+              if (_transactions.isNotEmpty)
+                const Text('ปัดซ้ายเพื่อลบ',
+                    style: TextStyle(fontSize: 11, color: _muted)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_transactions.isEmpty) _buildEmpty(),
+          ..._transactions.map(_buildTile),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTile(TransactionModel t) {
+    final isIncome = t.type == TxType.income;
+    return Dismissible(
+      key: ValueKey(t.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) async {
+        await _deleteTransaction(t); // มี dialog ยืนยันให้ในตัว
+        return false;
+      },
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration:
+            BoxDecoration(color: _red, borderRadius: BorderRadius.circular(16)),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        child: const Icon(Icons.delete_outline, color: Colors.white),
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3)),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: isIncome
+                    ? _green.withOpacity(0.12)
+                    : _red.withOpacity(0.10),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(_categoryIcon(t.category),
+                  size: 20, color: isIncome ? _green : _red),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.desc,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: _ink),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${_formatDate(t.date)} · ${t.category}',
+                    style: const TextStyle(fontSize: 11.5, color: _muted),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${isIncome ? '+' : '-'}${_money(t.amount)}',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'monospace',
+                color: isIncome ? _green : _red,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmpty() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+                color: _green.withOpacity(0.10), shape: BoxShape.circle),
+            child:
+                const Icon(Icons.receipt_long_rounded, size: 32, color: _green),
+          ),
+          const SizedBox(height: 14),
+          const Text('ยังไม่มีรายการ',
+              style: TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
+          const SizedBox(height: 6),
+          const Text(
+            'เริ่มบันทึกธุรกรรมแรกของคุณเพื่อเห็นภาพรวมการเงิน',
             textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12.5, color: _muted),
+          ),
+          const SizedBox(height: 18),
+          ElevatedButton.icon(
+            onPressed: _openAddSheet,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _green,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            ),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('เพิ่มรายการแรก'),
           ),
         ],
       ),
