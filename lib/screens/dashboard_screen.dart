@@ -184,215 +184,220 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   // จำกัดความกว้างบนจอเดสก์ท็อป/เว็บ ให้อ่านง่าย ไม่ยืดเต็มจอ
                   constraints: const BoxConstraints(maxWidth: 960),
                   child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
-                children: [
-                  const Text(
-                    'รายการบัญชี',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.greenDeep,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'บันทึกและติดตามรายรับ-รายจ่ายของคุณ',
-                    style: TextStyle(fontSize: 14, color: AppColors.textMuted),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // ---------- Summary cards ----------
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isNarrow = constraints.maxWidth < 560;
-                      final cards = [
-                        _SummaryStamp(
-                          label: 'ยอดคงเหลือ',
-                          value: _money(_income - _expense),
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+                    children: [
+                      const Text(
+                        'รายการบัญชี',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.greenDeep,
                         ),
-                        _SummaryStamp(
-                          label: 'รายรับรวม',
-                          value: _money(_income),
-                          color: AppColors.credit,
-                        ),
-                        _SummaryStamp(
-                          label: 'รายจ่ายรวม',
-                          value: _money(_expense),
-                          color: AppColors.debit,
-                        ),
-                      ];
-                      if (isNarrow) {
-                        return Column(
-                          children: cards
-                              .map(
-                                (c) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: c,
-                                ),
-                              )
-                              .toList(),
-                        );
-                      }
-                      return Row(
-                        children: cards
-                            .map(
-                              (c) => Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child: c,
-                                ),
-                              ),
-                            )
-                            .toList(),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 24),
-
-                  // ---------- Transaction list ----------
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      border: Border.all(color: AppColors.rule, width: 1.5),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 16,
-                          ),
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: AppColors.rule,
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'รายการทั้งหมด',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                '${_transactions.length} รายการ',
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 12,
-                                  color: AppColors.textFaint,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (_transactions.isEmpty)
-                          const _EmptyState()
-                        else
-                          ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: _transactions.length,
-                            separatorBuilder: (_, __) => const Divider(
-                              height: 1,
-                              color: AppColors.ruleSoft,
-                            ),
-                            itemBuilder: (context, i) {
-                              final t = _transactions[i];
-                              final isIncome = t.type == TxType.income;
-                              return ListTile(
-                                title: Text(
-                                  t.desc,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                subtitle: Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        _formatDate(t.date),
-                                        style: const TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: 12,
-                                          color: AppColors.textMuted,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.paperDeep,
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          t.category,
-                                          style: const TextStyle(
-                                            fontSize: 11.5,
-                                            color: Color(0xFF5A5440),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${isIncome ? '+' : '-'}${_money(t.amount)}',
-                                      style: TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontWeight: FontWeight.w600,
-                                        color: isIncome
-                                            ? AppColors.credit
-                                            : AppColors.debit,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.delete_outline,
-                                        color: AppColors.debit,
-                                        size: 20,
-                                      ),
-                                      onPressed: () => _deleteTransaction(t),
-                                      tooltip: 'ลบ',
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const Center(
-                    child: Text(
-                      'เล่มบัญชี — ข้อมูลอยู่ในหน่วยความจำของเซสชันนี้เท่านั้น',
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 11.5,
-                        color: Color(0xFFA89F80),
                       ),
-                    ),
-                  ),
-                ],
+                      const SizedBox(height: 4),
+                      const Text(
+                        'บันทึกและติดตามรายรับ-รายจ่ายของคุณวันนี้',
+                        style:
+                            TextStyle(fontSize: 14, color: AppColors.textMuted),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // ---------- Summary cards ----------
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isNarrow = constraints.maxWidth < 560;
+                          final cards = [
+                            _SummaryStamp(
+                              label: 'ยอดคงเหลือ',
+                              value: _money(_income - _expense),
+                              color: AppColors.greenDeep,
+                            ),
+                            _SummaryStamp(
+                              label: 'รายรับรวม',
+                              value: _money(_income),
+                              color: AppColors.credit,
+                            ),
+                            _SummaryStamp(
+                              label: 'รายจ่ายรวม',
+                              value: _money(_expense),
+                              color: AppColors.debit,
+                            ),
+                          ];
+                          if (isNarrow) {
+                            return Column(
+                              children: cards
+                                  .map(
+                                    (c) => Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 12),
+                                      child: c,
+                                    ),
+                                  )
+                                  .toList(),
+                            );
+                          }
+                          return Row(
+                            children: cards
+                                .map(
+                                  (c) => Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                      ),
+                                      child: c,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 24),
+
+                      // ---------- Transaction list ----------
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          border: Border.all(color: AppColors.rule, width: 1.5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 16,
+                              ),
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: AppColors.rule,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'รายการทั้งหมด',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${_transactions.length} รายการ',
+                                    style: const TextStyle(
+                                      fontFamily: 'monospace',
+                                      fontSize: 12,
+                                      color: AppColors.textFaint,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (_transactions.isEmpty)
+                              const _EmptyState()
+                            else
+                              ListView.separated(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: _transactions.length,
+                                separatorBuilder: (_, __) => const Divider(
+                                  height: 1,
+                                  color: AppColors.ruleSoft,
+                                ),
+                                itemBuilder: (context, i) {
+                                  final t = _transactions[i];
+                                  final isIncome = t.type == TxType.income;
+                                  return ListTile(
+                                    title: Text(
+                                      t.desc,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            _formatDate(t.date),
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12,
+                                              color: AppColors.textMuted,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.paperDeep,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                20,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              t.category,
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: Color(0xFF5A5440),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '${isIncome ? '+' : '-'}${_money(t.amount)}',
+                                          style: TextStyle(
+                                            fontFamily: 'monospace',
+                                            fontWeight: FontWeight.w600,
+                                            color: isIncome
+                                                ? AppColors.credit
+                                                : AppColors.debit,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            color: AppColors.debit,
+                                            size: 20,
+                                          ),
+                                          onPressed: () =>
+                                              _deleteTransaction(t),
+                                          tooltip: 'ลบ',
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Center(
+                        child: Text(
+                          'เล่มบัญชี — ข้อมูลอยู่ในหน่วยความจำของเซสชันนี้เท่านั้น',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 11.5,
+                            color: Color(0xFFA89F80),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
