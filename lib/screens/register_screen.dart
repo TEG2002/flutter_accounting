@@ -243,7 +243,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         _buildInputField(
                           controller: _nameCtrl,
                           label: 'ชื่อ-นามสกุล',
-                          hint: 'สมชาย ใจดี',
+                          hint: 'นายอภิสิทธิ์ พชรพล',
                           icon: Icons.person_outline_rounded,
                           validator: (v) => (v == null || v.trim().isEmpty)
                               ? 'กรุณากรอกชื่อ'
