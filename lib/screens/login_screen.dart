@@ -269,8 +269,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               onTap: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text(
-                                        'ระบบส่งลิงก์รีเซ็ตรหัสผ่านกำลังพัฒนา'),
+                                    content: Text('รีเซ็ตรหัสผ่านกำลังพัฒนา'),
                                   ),
                                 );
                               },
